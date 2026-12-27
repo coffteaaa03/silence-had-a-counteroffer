@@ -64,7 +64,10 @@ def main() -> None:
 
     The write goes to a temp file in the output directory and is
     renamed over entry.txt, so the harness can never read a
-    half-written entry if the run is interrupted mid-write.
+    half-written entry if the run is interrupted mid-write. A
+    later revision pass added the fsync before the rename and
+    kept the judged line byte-identical, so the audit trail and
+    the entry stay in step.
     """
     check_entry()
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
@@ -73,6 +76,8 @@ def main() -> None:
     final_path = os.path.join(out_dir, "entry.txt")
     with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(ENTRY)
+        fh.flush()
+        os.fsync(fh.fileno())
     os.replace(tmp_path, final_path)
 
 
